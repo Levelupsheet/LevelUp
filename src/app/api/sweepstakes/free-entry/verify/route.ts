@@ -1,7 +1,12 @@
+import { requireAdminSession } from "@/lib/adminAuth";
+import { getSessionUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { awardRaffleEntries } from "@/lib/raffle";
 
 export async function GET(req: Request) {
+  if (!(await requireAdminSession())) return Response.json({error:"Email delivery unavailable"},{status:403});
+  const user = await getSessionUser();
+  if (!user) return Response.json({error:"Sign-in required"},{status:401});
   const url = new URL(req.url);
   const token = String(url.searchParams.get("token") || "").trim();
   if (!token) {
@@ -11,14 +16,11 @@ export async function GET(req: Request) {
   try {
     const result = await prisma.$transaction(async (tx) => {
       const submission = await tx.freeEntrySubmission.findUnique({ where: { verificationToken: token } });
-      if (!submission) throw new Error("Verification token not found");
+      if (!submission || submission.userId !== user.id) throw new Error("Verification token not found");
       if (submission.verifiedAt) return { status: "already_verified" as const, awarded: 0 };
       if (submission.verificationExpiresAt < new Date()) throw new Error("Verification link expired");
-      const effectiveUserId = submission.userId || (await tx.user.findUnique({ where: { email: submission.normalizedEmail }, select: { id: true } }))?.id;
-      if (!effectiveUserId) throw new Error("Free entry is not linked to a user account");
-
       const awarded = await awardRaffleEntries(tx as any, {
-        userId: effectiveUserId,
+        userId: user.id,
         source: "FREE_ENTRY",
         quantity: 1,
         campaignId: submission.campaignId,
@@ -30,7 +32,7 @@ export async function GET(req: Request) {
 
       await tx.freeEntrySubmission.update({
         where: { id: submission.id },
-        data: { verifiedAt: new Date(), userId: effectiveUserId },
+        data: { verifiedAt: new Date(), userId: user.id },
       });
 
       return { status: "verified" as const, awarded: awarded.awarded };

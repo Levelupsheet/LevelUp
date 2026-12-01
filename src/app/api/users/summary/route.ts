@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   try {
     const userId = await getRequestUserId(req);
     if (!userId) {
-      return Response.json({ ok: false, error: "userId required" }, { status: 400 });
+      return Response.json({ ok: false, error: "Sign-in required" }, { status: 401 });
     }
 
     let user = await prisma.user.findUnique({ where: { id: userId } });

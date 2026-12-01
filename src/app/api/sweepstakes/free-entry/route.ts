@@ -1,19 +1,19 @@
 import { prisma } from "@/lib/prisma";
-import { getRequestUserId } from "@/app/api/_lib/authUser";
+import { requireAdminSession } from "@/lib/adminAuth";
+import { getSessionUser } from "@/lib/auth/session";
 import { addHours, buildVerificationUrl, createVerificationToken, FREE_ENTRY_TOKEN_HOURS, getOrCreateActiveSweepstakes, normalizeEmail, verifyCaptchaToken } from "@/lib/raffle";
-import { canAccessSweepstakesPreview, isSweepstakesPublicEnabled } from "@/lib/sweepstakesConfig";
+
 
 export async function POST(req: Request) {
   try {
-    const publicEnabled = isSweepstakesPublicEnabled();
-    const previewAllowed = await canAccessSweepstakesPreview();
-    if (!publicEnabled && !previewAllowed) {
-      return Response.json({ ok: false, error: "Sweepstakes free entry is not live yet." }, { status: 403 });
-    }
+    // Preview links are visible in the response until verified email delivery exists.
+    if (!(await requireAdminSession())) return Response.json({error:"Email delivery unavailable"},{status:403});
+    const user = await getSessionUser();
+    if (!user) return Response.json({error:"Sign-in required"},{status:401});
     const body = await req.json().catch(() => ({} as any));
-    const email = String(body?.email || "").trim();
+    const email = user.email;
+    const userId = user.id;
     const captchaToken = String(body?.captchaToken || "").trim();
-    let userId = String(body?.userId || (await getRequestUserId(req)) || "").trim() || null;
 
     if (!email || !email.includes("@")) {
       return Response.json({ ok: false, error: "Valid email required" }, { status: 400 });
@@ -28,10 +28,6 @@ export async function POST(req: Request) {
     }
 
     const normalized = normalizeEmail(email);
-    if (!userId) {
-      const existingUser = await prisma.user.findUnique({ where: { email: normalized }, select: { id: true } });
-      userId = existingUser?.id || null;
-    }
     const token = createVerificationToken();
     const now = new Date();
     const campaign = await getOrCreateActiveSweepstakes(prisma);
@@ -71,7 +67,7 @@ export async function POST(req: Request) {
     const verificationUrl = buildVerificationUrl(submission.verificationToken);
     return Response.json({
       ok: true,
-      enabled: publicEnabled,
+      enabled: false,
       message: "Verification required. Open the verification URL to finalize the free entry.",
       verificationUrl,
       previewEmail: {

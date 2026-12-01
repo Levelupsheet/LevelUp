@@ -24,7 +24,7 @@ export async function GET(req: Request) {
     const tokens = await exchangeCodeForTokens(code, origin);
     const profile = await fetchGoogleProfile(tokens.access_token);
 
-    if (!profile.email || !profile.sub) {
+    if (profile.email_verified !== true || !profile.email || !profile.sub) {
       throw new Error("Google profile is missing email or subject");
     }
 
@@ -40,7 +40,7 @@ export async function GET(req: Request) {
     const response = NextResponse.redirect(`${origin}/dashboard`);
     response.cookies.set(AUTH_COOKIE, createSessionCookie(sessionUser), makeSessionCookieOptions());
     return response;
-  } catch (error: any) {
-    return NextResponse.redirect(`${origin}/dashboard?authError=${encodeURIComponent(error?.message ?? "google_login_failed")}`);
+  } catch {
+    return NextResponse.redirect(`${origin}/dashboard?authError=google_login_failed`);
   }
 }
