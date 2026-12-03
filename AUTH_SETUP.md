@@ -21,3 +21,11 @@ npx prisma migrate deploy
 ```
 
 Then restart the app process on EC2.
+
+## SheeTy Universe managed EC2 deployment
+
+Use the Google OAuth Web application client for both products. Register these exact callback URLs in Google Auth Platform:
+- https://cheat.sheethole.net/api/auth/google/callback
+- https://onda.sheethole.net/api/auth/google/callback
+
+The unified deployment checkout includes `python3 deploy/universe/configure-google.py` to configure both existing services securely. The canonical callback origin is read from server configuration, not the internal Next.js request URL. PKCE and a short-lived HTTP-only state cookie protect the authorization flow. Browser sessions remain product-specific; this is not universal SSO. Abyss remains guest-only.
