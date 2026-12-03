@@ -39,3 +39,18 @@ test('MD-102 certification migration is additive and repeatable without changing
   assert.deepEqual((await db.query(`SELECT * FROM placements WHERE id='existing'`)).rows[0],{id:'existing',exam:'AZURE',active:true});assert.equal((await db.query(`SELECT exam FROM placements WHERE id='md'`)).rows[0].exam,'MD_102');
  }finally{await db.close();}
 });
+
+test('legacy hint session upgrades before Test Now indexes are installed',async()=>{
+ const {PGlite}=await import('@electric-sql/pglite');
+ const db=new PGlite();
+ try {
+  await db.exec(`CREATE TYPE "ContentLane" AS ENUM ('TEST_NOW','TRAINING','CERTIFICATIONS','INTERVIEW');
+    CREATE TABLE "User" ("id" TEXT PRIMARY KEY);
+    CREATE TABLE "GameSession" ("id" TEXT PRIMARY KEY,"userId" TEXT NOT NULL,"lane" TEXT,"createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+    INSERT INTO "GameSession" ("id","userId","lane") VALUES ('legacy','user','TRAINING');`);
+  const sql=fs.readFileSync(path.join(__dirname,'../prisma/migrations/20260315190000_game_session_bridge/migration.sql'),'utf8');
+  await db.exec(sql);await db.exec(sql);
+  const row=(await db.query('SELECT "lane","mode","status","questionCount" FROM "GameSession" WHERE "id"=\'legacy\'')).rows[0];
+  assert.equal(row.lane,'TRAINING');assert.equal(row.mode,'TEST_NOW');assert.equal(row.status,'ACTIVE');assert.equal(row.questionCount,10);
+ } finally {await db.close();}
+});
