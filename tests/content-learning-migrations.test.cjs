@@ -54,3 +54,19 @@ test('legacy hint session upgrades before Test Now indexes are installed',async(
   assert.equal(row.lane,'TRAINING');assert.equal(row.mode,'TEST_NOW');assert.equal(row.status,'ACTIVE');assert.equal(row.questionCount,10);
  } finally {await db.close();}
 });
+
+test('adaptive schema completion supplies the tables declared by Prisma without dropping legacy records',async()=>{
+ const db=new PGlite();
+ try {
+  await db.exec(`CREATE TYPE "ContentLane" AS ENUM ('TEST_NOW','TRAINING','CERTIFICATIONS');
+    CREATE TABLE "UserLearningProfile" ("id" TEXT PRIMARY KEY);
+    INSERT INTO "UserLearningProfile" VALUES ('retained');`);
+  const sql=fs.readFileSync(path.join(__dirname,'../prisma/migrations/20261203000000_adaptive_schema_completion/migration.sql'),'utf8');
+  await db.exec(sql);await db.exec(sql);
+  for(const table of ['UserSkill','QuestionExposure','QuestionCalibration']){
+    assert.equal((await db.query('SELECT count(*)::int AS n FROM "'+table+'"')).rows[0].n,0);
+  }
+  assert.equal((await db.query('SELECT id FROM "UserLearningProfile"')).rows[0].id,'retained');
+  assert.equal((await db.query(`SELECT 'INTERVIEW'::"ContentLane" AS lane`)).rows[0].lane,'INTERVIEW');
+ } finally {await db.close();}
+});
