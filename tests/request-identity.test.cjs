@@ -31,3 +31,22 @@ test('public free-entry creation and redemption stop before persistence', async 
     assert.equal((await handler[method](new Request('https://fixture.invalid'))).status,403);
   }
 });
+
+test('absent Google configuration returns an unavailable state without creating a login flow', async () => {
+  const before = { id: process.env.GOOGLE_CLIENT_ID, secret: process.env.GOOGLE_CLIENT_SECRET };
+  delete process.env.GOOGLE_CLIENT_ID;
+  delete process.env.GOOGLE_CLIENT_SECRET;
+  try {
+    const route = load('../src/app/api/auth/google/start/route.ts', {
+      crypto: { randomBytes: () => assert.fail('should not create state') },
+      'next/server': {},
+      '@/lib/auth/google': {},
+      '@/lib/auth/session': {}
+    });
+    const result = await route.GET(new Request('https://fixture.invalid'));
+    assert.equal(result.status, 503);
+  } finally {
+    if (before.id !== undefined) process.env.GOOGLE_CLIENT_ID = before.id;
+    if (before.secret !== undefined) process.env.GOOGLE_CLIENT_SECRET = before.secret;
+  }
+});
