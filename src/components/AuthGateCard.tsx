@@ -38,10 +38,10 @@ export default function AuthGateCard({ error }: { error?: string | null }) {
         <div style={{ display: "grid", gap: 12, marginTop: 22, justifyItems: "center" }}>
           <a
             className="primaryBtn"
-            href="/api/auth/google/start"
+            href="/api/auth/sheet/start"
             style={{ minWidth: 0, width: "min(100%, 340px)", justifyContent: "center", textAlign: "center", fontWeight: 900 }}
           >
-            Continue with Google
+            Continue with Google · SheeT ID
           </a>
           <a className="secondaryBtn" href="/learn" style={{ minWidth: 140, justifySelf: "center" }}>Continue as guest</a>
           <a className="secondaryBtn" href="/start" style={{ minWidth: 140, justifySelf: "center" }}>Back</a>
