@@ -12,13 +12,14 @@ export default function AuthGateCard({ error }: { error?: string | null }) {
         backdropFilter: "blur(14px)",
         zIndex: 60,
         padding: 20,
+        overflowY: "auto",
       }}
     >
-      <div className="card" style={{ width: "min(620px, 100%)", padding: 26, borderRadius: 24, border: "1px solid rgba(255,255,255,0.12)", boxShadow: "0 30px 80px rgba(0,0,0,0.35)" }}>
+      <div className="card" style={{ width: "min(620px, 100%)", maxHeight: "calc(100dvh - 40px)", overflowY: "auto", padding: 26, borderRadius: 24, border: "1px solid rgba(255,255,255,0.12)", boxShadow: "0 30px 80px rgba(0,0,0,0.35)" }}>
         <div className="badge" style={{ marginBottom: 12, borderColor: "rgba(92,170,255,0.35)", background: "rgba(92,170,255,0.10)", color: "#beddff" }}>Secure account access</div>
-        <div style={{ fontSize: 28, fontWeight: 950, lineHeight: 1.1 }}>Sign in to launch your LevelUp Pro dashboard</div>
+        <div style={{ fontSize: 28, fontWeight: 950, lineHeight: 1.1 }}>Sign in to your CheaTSheeT dashboard</div>
         <div style={{ marginTop: 12, opacity: 0.82, lineHeight: 1.6 }}>
-          Connect Google to load your saved XP, sweepstakes status, unlocked modules, and training progress with the same premium UI as the rest of the site.
+          Continue with Google to access your original LevelUp Pro training dashboard, saved XP, inventory, and learning progress.
         </div>
         {error ? (
           <div style={{ marginTop: 14, padding: 12, borderRadius: 14, border: "1px solid rgba(255,90,90,0.45)", background: "rgba(120,20,20,0.22)" }}>
@@ -38,10 +39,11 @@ export default function AuthGateCard({ error }: { error?: string | null }) {
           <a
             className="primaryBtn"
             href="/api/auth/google/start"
-            style={{ minWidth: 300, width: "min(100%, 340px)", justifyContent: "center", textAlign: "center", fontWeight: 900 }}
+            style={{ minWidth: 0, width: "min(100%, 340px)", justifyContent: "center", textAlign: "center", fontWeight: 900 }}
           >
             Continue with Google
           </a>
+          <a className="secondaryBtn" href="/learn" style={{ minWidth: 140, justifySelf: "center" }}>Continue as guest</a>
           <a className="secondaryBtn" href="/start" style={{ minWidth: 140, justifySelf: "center" }}>Back</a>
         </div>
       </div>

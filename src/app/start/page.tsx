@@ -104,7 +104,7 @@ function trackEnterApp(source: string) {
 
 function goEnterApp(source: string) {
   trackEnterApp(source);
-  window.location.href = "/learn";
+  window.location.href = "/dashboard";
 }
 
 function scrollToId(id: string) {
@@ -245,9 +245,9 @@ export default function Home() {
       <header className="navTop landingNav">
         <div className="navTopInner landingNavInner">
         <div className="brandLock">
-          <div className="brandMark brandMark--logo"><img src="/levelup-pro-icon.png" alt="LevelUp Pro" className="brandMarkImg" /></div>
+          <div className="brandMark brandMark--logo"><img src="/levelup-pro-icon.png" alt="CheaTSheeT" className="brandMarkImg" /></div>
           <div className="brandText">
-            <b>LevelUp Pro</b>
+            <b>CheaTSheeT</b>
             <small>Gamified career training</small>
           </div>
         </div>
@@ -263,7 +263,8 @@ export default function Home() {
         </nav>
 
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <button className="gold landingEnterButton" onClick={() => goEnterApp("nav")}>Enter app →</button>
+          <a className="secondaryBtn" href="/learn">Guest practice</a>
+          <button className="gold landingEnterButton" onClick={() => goEnterApp("nav")}>Dashboard →</button>
         </div>
         </div>
       </header>
@@ -527,7 +528,7 @@ export default function Home() {
               <li>Career path preview</li>
               <li>Limited interview practice</li>
             </ul>
-            <button className="primary" style={{ width: "100%" }} onClick={() => goEnterApp("nav")}>Start free</button>
+            <button className="primary" style={{ width: "100%" }} onClick={() => { trackEnterApp("guest"); window.location.href = "/learn"; }}>Start free</button>
           </div>
 
           <div className="priceCard priceCardPro" data-reveal data-delay="120">
@@ -720,7 +721,7 @@ export default function Home() {
       <footer className="footer">
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
           <div>
-            <b>LevelUp Pro</b>
+            <b>CheaTSheeT</b>
             <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Gamified career training platform • 2026</div>
           </div>
           <div className="muted" style={{ fontSize: 13 }}>
