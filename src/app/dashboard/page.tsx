@@ -745,9 +745,9 @@ async function analyzeResumeStage12() {
       <header className="navTop dashboardNav" style={{ marginBottom: 18 }}>
         <div className="navTopInner">
         <a className="brandLock brandLockLink" href="/start">
-          <div className="brandMark brandMark--logo"><img src="/levelup-pro-icon.png" alt="LevelUp Pro" className="brandMarkImg" /></div>
+          <div className="brandMark brandMark--logo"><img src="/cheatsheet-mark.svg" alt="CheaTSheeT" className="brandMarkImg" /></div>
           <div className="brandText">
-            <b>LevelUp Pro</b>
+            <b>CheaTSheeT</b>
             <small>Dashboard</small>
           </div>
         </a>

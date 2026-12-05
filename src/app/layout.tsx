@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
 import "./quiz-mobile-parity.css";
+import "./cheatsheet-mobile.css";
 
 export const metadata: Metadata = {
-  title: "LevelUp Pro",
+  title: "CheaTSheeT",
   description: "Prepare for interviews, certifications, and professional development.",
   icons: {
-    icon: "/levelup-pro-mark.svg",
-    shortcut: "/levelup-pro-mark.svg",
-    apple: "/levelup-pro-mark.svg",
+    icon: "/cheatsheet-mark.svg",
+    shortcut: "/cheatsheet-mark.svg",
+    apple: "/cheatsheet-mark.svg",
   },
 };
 

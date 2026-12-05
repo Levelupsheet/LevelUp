@@ -19,7 +19,7 @@ export default function AuthGateCard({ error }: { error?: string | null }) {
         <div className="badge" style={{ marginBottom: 12, borderColor: "rgba(92,170,255,0.35)", background: "rgba(92,170,255,0.10)", color: "#beddff" }}>Secure account access</div>
         <div style={{ fontSize: 28, fontWeight: 950, lineHeight: 1.1 }}>Sign in to your CheaTSheeT dashboard</div>
         <div style={{ marginTop: 12, opacity: 0.82, lineHeight: 1.6 }}>
-          Continue with Google to access your original LevelUp Pro training dashboard, saved XP, inventory, and learning progress.
+          Continue with Google to access your original CheaTSheeT training dashboard, saved XP, inventory, and learning progress.
         </div>
         {error ? (
           <div style={{ marginTop: 14, padding: 12, borderRadius: 14, border: "1px solid rgba(255,90,90,0.45)", background: "rgba(120,20,20,0.22)" }}>

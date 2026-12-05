@@ -1496,7 +1496,7 @@ export default function AdminPage(){
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             <div style={{ width: 34, height: 34, borderRadius: 10, display:"grid", placeItems:"center", background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.18)" }}>L</div>
             <div>
-              <div style={{ fontWeight: 800 }}>LevelUp Pro</div>
+              <div style={{ fontWeight: 800 }}>CheaTSheeT</div>
               <small>Admin</small>
             </div>
           </div>
@@ -1512,7 +1512,7 @@ export default function AdminPage(){
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
           <div style={{ width: 34, height: 34, borderRadius: 10, display:"grid", placeItems:"center", background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.18)" }}>L</div>
           <div>
-            <div style={{ fontWeight: 900 }}>LevelUp Pro</div>
+            <div style={{ fontWeight: 900 }}>CheaTSheeT</div>
             <small>Admin portal</small>
           </div>
         </div>
@@ -1542,7 +1542,7 @@ export default function AdminPage(){
         <div style={{ display:"grid", gap:14, marginTop:14 }}>
           <div className="card" style={{ padding:18 }}>
             <div style={{ fontWeight:900, fontSize:24 }}>Admin Overview</div>
-            <small>Manage LevelUp content in a simple order: career → pool → questions → publish.</small>
+            <small>Manage CheaTSheeT content in a simple order: career → pool → questions → publish.</small>
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))", gap:10, marginTop:16 }}>
               <button className="card" style={{ textAlign:"left", padding:16 }} onClick={()=>{setTab("catalog");void loadCareerCatalog();}}><b>1. Careers</b><div><small>Add industries and career paths.</small></div></button>
               <button className="card" style={{ textAlign:"left", padding:16 }} onClick={()=>{setTab("questions");setQuestionView("manage");}}><b>2. Question Pools</b><div><small>Create and organize learning pools.</small></div></button>

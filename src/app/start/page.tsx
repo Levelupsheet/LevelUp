@@ -245,7 +245,7 @@ export default function Home() {
       <header className="navTop landingNav">
         <div className="navTopInner landingNavInner">
         <div className="brandLock">
-          <div className="brandMark brandMark--logo"><img src="/levelup-pro-icon.png" alt="CheaTSheeT" className="brandMarkImg" /></div>
+          <div className="brandMark brandMark--logo"><img src="/cheatsheet-mark.svg" alt="CheaTSheeT" className="brandMarkImg" /></div>
           <div className="brandText">
             <b>CheaTSheeT</b>
             <small>Gamified career training</small>
@@ -262,7 +262,7 @@ export default function Home() {
           <a href="#merch" onClick={(e) => (e.preventDefault(), setMerchOpen(true))}>Merch</a>
         </nav>
 
-        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <div className="landingNavActions" style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <a className="secondaryBtn" href="/learn">Guest practice</a>
           <button className="gold landingEnterButton" onClick={() => goEnterApp("nav")}>Dashboard →</button>
         </div>
@@ -672,12 +672,12 @@ export default function Home() {
 
       <section id="about" className="section" data-reveal data-delay="0">
         <h2 className="sectionTitle">About Us</h2>
-        <p className="sectionSub">LevelUp Pro is built to turn career training into measurable progress — skills, proof, and real outcomes.</p>
+        <p className="sectionSub">CheaTSheeT is built to turn career training into measurable progress — skills, proof, and real outcomes.</p>
 
         <div className="grid3" style={{ marginTop: 12 }}>
           <button className={aboutOpen === "company" ? "featureCard aboutCard selected" : "featureCard aboutCard"} type="button" onClick={() => setAboutOpen((v) => (v === "company" ? null : "company"))}>
             <b>Company</b>
-            <p className="muted" style={{ marginTop: 8 }}>Mission, values, and who LevelUp is for.</p>
+            <p className="muted" style={{ marginTop: 8 }}>Mission, values, and who CheaTSheeT is for.</p>
           </button>
           <button className={aboutOpen === "product" ? "featureCard aboutCard selected" : "featureCard aboutCard"} type="button" onClick={() => setAboutOpen((v) => (v === "product" ? null : "product"))}>
             <b>Product</b>
@@ -706,7 +706,7 @@ export default function Home() {
             {aboutOpen === "contact" && (
               <div>
                 <b>Reach out</b>
-                <p className="muted" style={{ marginTop: 8 }}>Want to partner, sponsor prizes, or roll LevelUp Pro out for a team? Add your contact details here when ready.</p>
+                <p className="muted" style={{ marginTop: 8 }}>Want to partner, sponsor prizes, or roll CheaTSheeT out for a team? Add your contact details here when ready.</p>
               </div>
             )}
 
@@ -725,7 +725,7 @@ export default function Home() {
             <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Gamified career training platform • 2026</div>
           </div>
           <div className="muted" style={{ fontSize: 13 }}>
-            © {new Date().getFullYear()} LevelUp Pro • <span style={{ opacity: 0.85 }}>All rights reserved</span>
+            © {new Date().getFullYear()} CheaTSheeT • <span style={{ opacity: 0.85 }}>All rights reserved</span>
           </div>
         </div>
       </footer>
