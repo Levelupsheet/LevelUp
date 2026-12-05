@@ -2,7 +2,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import MerchModal from "@/components/MerchModal";
 import PayPalSubscriptionButton from "@/components/PayPalSubscriptionButton";
 import { levelBandLabel } from "@/lib/progression";
 
@@ -115,7 +114,6 @@ function scrollToId(id: string) {
 
 export default function Home() {
   const raf = useRef<number | null>(null);
-  const [merchOpen, setMerchOpen] = useState(false);
   const [planModal, setPlanModal] = useState<null | { plan: string; price: string }>(null);
   const [checkoutBusy, setCheckoutBusy] = useState<null | string>(null);
   const [planError, setPlanError] = useState<string>("");
@@ -259,7 +257,6 @@ export default function Home() {
           <a href="#about" onClick={(e) => (e.preventDefault(), scrollToId("about"))}>About Us</a>
           <a href="/rewards">Rewards</a>
           <a href="/leaderboard">Leaderboard</a>
-          <a href="#merch" onClick={(e) => (e.preventDefault(), setMerchOpen(true))}>Merch</a>
         </nav>
 
         <div className="landingNavActions" style={{ display: "flex", gap: 10, alignItems: "center" }}>
@@ -619,7 +616,7 @@ export default function Home() {
                   {item ? `${item.prizePoolLabel || 'Prize'}${item.prizeValueDollars ? ` • $${Number(item.prizeValueDollars).toFixed(2)}` : ''}` : 'Next live drawing preview'}
                 </div>
                 <div className="muted" style={{ marginTop: 10, fontSize: 13 }}>
-                  {item ? `Draw closes ${new Date(item.endsAt || '').toLocaleString()}` : 'Create a live drawing in the admin portal to feature it here.'}
+                  {item ? `Draw closes ${new Date(item.endsAt || '').toLocaleString()}` : 'New prize drawings will appear here when they are available.'}
                 </div>
                 <div style={{ marginTop: 14, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <span className="badge">{item ? `${Number(item.totalEntries || 0)} entries` : '0 entries'}</span>
@@ -631,44 +628,6 @@ export default function Home() {
 
         </div>
       </section>
-
-      <section id="merch" className="section" data-reveal data-delay="0">
-        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-          <div>
-            <h2 className="sectionTitle">Merch</h2>
-          </div>
-          <button className="secondaryBtn" onClick={() => setMerchOpen(true)}>View all merch</button>
-        </div>
-
-        <div className="merchMarquee" aria-label="Merch carousel" data-reveal data-delay="120">
-          <div className="merchTrack">
-            {[
-              { src: "/merch/01-pens.png", title: "Pens", price: "$9" },
-              { src: "/merch/02-mousepad.png", title: "Mousepad", price: "$14" },
-              { src: "/merch/03-usb-keys.png", title: "USB Keys", price: "$19" },
-              { src: "/merch/04-mug.png", title: "Mug", price: "$12" },
-              { src: "/merch/05-usb-single.png", title: "USB (single)", price: "$12" },
-              { src: "/merch/06-hoodie.png", title: "Hoodie", price: "$39" },
-              // duplicate for seamless loop
-              { src: "/merch/01-pens.png", title: "Pens", price: "$9" },
-              { src: "/merch/02-mousepad.png", title: "Mousepad", price: "$14" },
-              { src: "/merch/03-usb-keys.png", title: "USB Keys", price: "$19" },
-              { src: "/merch/04-mug.png", title: "Mug", price: "$12" },
-              { src: "/merch/05-usb-single.png", title: "USB (single)", price: "$12" },
-              { src: "/merch/06-hoodie.png", title: "Hoodie", price: "$39" },
-            ].map((it, idx) => (
-              <button key={idx} className="merchItemCard" type="button" onClick={() => setMerchOpen(true)}>
-                <img src={it.src} alt={it.title} />
-                <div className="meta">
-                  <b>{it.title}</b>
-                  <small>{it.price}</small>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
 
       <section id="about" className="section" data-reveal data-delay="0">
         <h2 className="sectionTitle">About Us</h2>
@@ -725,12 +684,11 @@ export default function Home() {
             <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Gamified career training platform • 2026</div>
           </div>
           <div className="muted" style={{ fontSize: 13 }}>
-            © {new Date().getFullYear()} CheaTSheeT • <span style={{ opacity: 0.85 }}>All rights reserved</span>
+            Part of SheeTy Universe
           </div>
         </div>
       </footer>
       <SweepstakesSummaryModal campaign={sweepModalCampaign} onClose={() => setSweepModalCampaign(null)} />
-      <MerchModal open={merchOpen} onClose={() => setMerchOpen(false)} />
 </main>
   );
 }

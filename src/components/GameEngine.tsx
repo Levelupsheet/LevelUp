@@ -110,7 +110,7 @@ export default function GameEngine(props: Props) {
       setSetLabel(trainingMode === "WEAK_DOMAIN" ? `${title} · Weak Domain${focus ? `: ${focus}` : ""}` : trainingMode === "MISSED_QUESTIONS" ? `${title} · Missed Question Review` : `${title} · Active Session`);
     } else {
       setQuestions([]);
-      setLoadError("No questions are available for this learning selection. Check the published database pools.");
+      setLoadError("This learning selection is coming soon. Try another topic or check back later.");
     }
   }, [lane, industry, careerPath, startingPosition, certExam, effectiveCount, title, bankDomain, trainingMode, encounterType, questionsOverride]);
 
@@ -123,7 +123,7 @@ export default function GameEngine(props: Props) {
       await loadLearningSession();
     } catch (error: any) {
       setQuestions([]);
-      setLoadError(error?.message || "Could not load questions from the database.");
+      setLoadError("We couldn’t load this practice session. Please try again later.");
     } finally {
       setLoading(false);
     }
@@ -219,7 +219,7 @@ export default function GameEngine(props: Props) {
       local = awardXp(settled?.duplicate ? 0 : awardedXp);
       await hydrateAuthenticatedUser();
     } catch (error: any) {
-      setLoadError(error?.message || "Could not settle rewards. Your saved answers are preserved.");
+      setLoadError("Could not settle rewards. Your saved answers are preserved.");
       setFailedSummary(summary);
       return;
     }
@@ -227,7 +227,7 @@ export default function GameEngine(props: Props) {
     setFailedSummary(null);
   }, [timed, lane, title, onComplete, sessionId, initialState, questions]);
 
-  if (loading) return <div className="page"><div className="container" style={{ maxWidth: 1280 }}><div className="card" style={{ padding: 18 }}><div style={{ fontWeight: 800, fontSize: 18 }}>Loading {title}…</div><div className="muted" style={{ marginTop: 8 }}>{lane === "TEST_NOW" ? "Creating your saved learning session." : "Creating a practice session from your active database pools."}</div></div></div></div>;
+  if (loading) return <div className="page"><div className="container" style={{ maxWidth: 1280 }}><div className="card" style={{ padding: 18 }}><div style={{ fontWeight: 800, fontSize: 18 }}>Loading {title}…</div><div className="muted" style={{ marginTop: 8 }}>{lane === "TEST_NOW" ? "Creating your saved learning session." : "Preparing your practice session."}</div></div></div></div>;
   if (failedSummary) return <div className="card" role="alert"><p>{loadError}</p><button type="button" className="d2Btn" onClick={() => handleComplete(failedSummary)}>Retry reward settlement</button></div>;
   const activePosition = playerPosition || String((getActiveUser() as any)?.startingPosition || "HELPDESK_SUPPORT");
   const careerPlayerName = careerPath || savedCareerName
@@ -241,7 +241,7 @@ export default function GameEngine(props: Props) {
       ? { playerIdleSrc: "/video/desktop-barbarian-idle.mp4", playerAttackSrc: "/video/desktop-barbarian-attack.mp4", playerHitSrc: "/video/desktop-barbarian-hit.mp4?v=20260927b" }
       : { playerIdleSrc: "/video/helpdesk-wizard-idle.mp4", playerAttackSrc: "/video/player-attack.mp4", playerHitSrc: "/video/helpdesk-wizard-hit.mp4" };
 
-  if (!questions.length) return <div className="page"><div className="container" style={{ maxWidth: 1120 }}><div className="card" style={{ padding: 18 }}><div style={{ fontWeight: 800, fontSize: 18 }}>No questions available</div><div className="muted" style={{ marginTop: 8 }}>{loadError || "Assign an active question set in Admin."}</div><div style={{ marginTop: 14 }}><Link className="btn" href="/admin">Open Admin</Link></div></div></div></div>;
+  if (!questions.length) return <div className="page"><div className="container" style={{ maxWidth: 1120 }}><div className="card" style={{ padding: 18 }}><div style={{ fontWeight: 800, fontSize: 18 }}>No questions available</div><div className="muted" style={{ marginTop: 8 }}>{loadError || "This learning selection is coming soon. Please try another topic."}</div><div style={{ marginTop: 14 }}><Link className="btn" href="/learn">Explore practice</Link></div></div></div></div>;
 
   return <DiabloQuizRunner completeAllQuestions={props.completeAllQuestions} feedbackSheet={props.feedbackSheet} title={title} subtitle={setLabel} enemyName={initialState?.boss?.visual?.bossName || enemyName} playerDisplayName={careerPlayerName} questions={questions} timed={timed} metaLeft={metaLeft || `Adaptive lane: ${lane.replaceAll("_", " ")}`} metaRight={metaRight || `${questions.length} questions loaded`} exitHref={exitHref} exitLabel={exitLabel} onExit={onExit} onComplete={handleComplete} onStateChange={saveSessionProgress} onAdvanceQuestion={handleAdvanceQuestion} initialState={initialState} learningMastery={learningMastery} rules={initialState?.boss?.rules || rulesOverride} encounterType={encounterType} media={{ ...playerMedia, enemyIdleSrc: "/video/enemy-idle.mp4", enemyHitSrc: "/video/enemy-damage.mp4", width: 1600, height: 900 }} />;
 }

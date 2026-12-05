@@ -3,7 +3,6 @@
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ProgressBar from "@/components/ProgressBar";
-import MerchModal from "@/components/MerchModal";
 import MockInterviewModal from "@/components/MockInterviewModal";
 import PracticeMiniGameModal from "@/components/PracticeMiniGameModal";
 import AvatarMenu from "@/components/AvatarMenu";
@@ -153,7 +152,6 @@ export default function Dashboard() {
   const [elig, setElig] = useState<Eligibility | null>(null);
   const [user, setUser] = useState<{ startingPosition: string | null } | null>(null);
   const [showPositionModal, setShowPositionModal] = useState(false);
-  const [merchOpen, setMerchOpen] = useState(false);
   const [showLaunchModal, setShowLaunchModal] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [powerupsOpen, setPowerupsOpen] = useState(false);
@@ -759,7 +757,6 @@ async function analyzeResumeStage12() {
           <a href="/rewards">Rewards</a>
           <a href="/sweepstakes">Sweepstakes</a>
           <a href="/leaderboard">Leaderboard</a>
-          <a href="#" onClick={(e) => (e.preventDefault(), setMerchOpen(true))}>Merch</a>
           {isAdminUser ? <a href="/admin">Admin</a> : null}
         </nav>
 
@@ -1332,7 +1329,6 @@ async function analyzeResumeStage12() {
       </div>
     </div>
     </main>
-      <MerchModal open={merchOpen} onClose={() => setMerchOpen(false)} />
       {notificationsOpen ? (
         <div className="luModalOverlay">
           <div className="luModal" role="dialog" aria-modal="true" aria-label="Notifications">

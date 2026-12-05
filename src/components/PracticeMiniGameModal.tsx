@@ -145,7 +145,7 @@ export default function PracticeMiniGameModal(props: {
       const res = await fetch(`/api/content/active?${search.toString()}`, { cache: "no-store" as any });
       const json = await res.json().catch(() => null);
       const sourceQuestions = Array.isArray(json?.questions) ? json.questions : [];
-      if (!sourceQuestions.length) throw new Error("No boss questions available");
+      if (!sourceQuestions.length) throw new Error("This boss challenge is not available yet");
       const activeUser = getActiveUser();
       const weakestDomain = learningPath?.weakAreas?.[0]?.domain || learningPath?.predictedWeaknesses?.[0]?.domain || learningPath?.focusDomain || "general";
       const isGolden = summary.correctCount === summary.totalQuestions && Math.random() < 0.12;
@@ -158,7 +158,7 @@ export default function PracticeMiniGameModal(props: {
         isGolden,
       });
       const picked = selectBossQuestions(sourceQuestions, 3, weakestDomain).map((q: any) => mapBossQuestion(q, weakestDomain));
-      if (picked.length !== 3) throw new Error("Three reviewed hard boss questions are required");
+      if (picked.length !== 3) throw new Error("This boss challenge is not available yet");
       const applied = applyBossAbilitiesToQuestions(picked, profile);
       const visual = bossVisualMeta(isGolden);
       setBossQuestions(applied.map((q: any) => ({
@@ -215,10 +215,10 @@ export default function PracticeMiniGameModal(props: {
         <div className="luModalBody">
           {step === "setup" && (
             <div className="card practiceGameSetupCard" style={{ padding: 14 }}>
-              {poolsLoading ? <p role="status">Loading active question pools…</p> : poolsError ? <p role="alert">{poolsError}</p> : !selectionReady ? <p>No active questions for this mode. Publish a pool in Admin → Question Pools.</p> : null}
-              {kind === "position" && <div style={{ display: "grid", gap: 10 }}><b>Choose your path</b><div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{trainingPools.map(pool => <button key={pool.key} className={"trackBtn gdActionBlue gdTrackChoice" + (selectedTrainingPool?.key === pool.key ? " active gdTrackChoiceActive" : "")} type="button" onClick={() => setTrainingPoolKey(pool.key)}>{pool.label} ({pool.questionCount})</button>)}</div><small className="luHint">Up to 15 questions • five difficulty tiers • available database questions only</small></div>}
-              {kind === "cert" && <div style={{ display: "grid", gap: 10 }}><b>Choose a certification pack</b><div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{certPools.map(pool => <button key={pool.key} className={"trackBtn gdActionBlue gdTrackChoice" + (selectedCertPool?.key === pool.key ? " active gdTrackChoiceActive" : "")} type="button" onClick={() => setCert(pool.certExam as CertTrack)}>{pool.label} ({pool.questionCount})</button>)}</div><small className="luHint">Up to 15 questions • five difficulty tiers • available database questions only</small></div>}
-              {kind === "test" && <div style={{ display: "grid", gap: 14 }}>
+              {poolsLoading ? <p role="status">Finding available practice sessions…</p> : poolsError ? <p role="alert">We couldn’t load practice sessions right now. Please try again later.</p> : !selectionReady ? <p>Coming soon — practice questions for this mode are not available yet. Please choose another mode or check back later.</p> : null}
+              {selectionReady && kind === "position" && <div style={{ display: "grid", gap: 10 }}><b>Choose your path</b><div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{trainingPools.map(pool => <button key={pool.key} className={"trackBtn gdActionBlue gdTrackChoice" + (selectedTrainingPool?.key === pool.key ? " active gdTrackChoiceActive" : "")} type="button" onClick={() => setTrainingPoolKey(pool.key)}>{pool.label} ({pool.questionCount})</button>)}</div><small className="luHint">Up to 15 questions • five difficulty tiers • practice questions</small></div>}
+              {selectionReady && kind === "cert" && <div style={{ display: "grid", gap: 10 }}><b>Choose a certification pack</b><div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{certPools.map(pool => <button key={pool.key} className={"trackBtn gdActionBlue gdTrackChoice" + (selectedCertPool?.key === pool.key ? " active gdTrackChoiceActive" : "")} type="button" onClick={() => setCert(pool.certExam as CertTrack)}>{pool.label} ({pool.questionCount})</button>)}</div><small className="luHint">Up to 15 questions • five difficulty tiers • practice questions</small></div>}
+              {selectionReady && kind === "test" && <div style={{ display: "grid", gap: 14 }}>
                 <div style={{ fontWeight: 800 }}>Choose training mode</div>
                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                   {([["STANDARD","Standard"],["MISSED_QUESTIONS","Missed Questions"],["WEAK_DOMAIN","Weak Domains"]] as const).map(([k,label]) => <button key={k} className={"trackBtn gdActionBlue gdTrackChoice" + (testMode === k ? " active gdTrackChoiceActive" : "")} type="button" onClick={() => setTestMode(k)}>{label}</button>)}
@@ -229,9 +229,9 @@ export default function PracticeMiniGameModal(props: {
                 </div>
                 <div className="muted">15 questions • unseen questions first • adaptive modes use your personal learning history</div>
               </div>}
-              <div style={{ marginTop: 14, display: "flex", justifyContent: "flex-end" }}>
+              {selectionReady && <div style={{ marginTop: 14, display: "flex", justifyContent: "flex-end" }}>
                 <button className="primaryBtn gdActionOrange" type="button" disabled={!selectionReady} onClick={() => setStep("quiz")}>START →</button>
-              </div>
+              </div>}
             </div>
           )}
 
