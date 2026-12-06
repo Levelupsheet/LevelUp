@@ -2,7 +2,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import PayPalSubscriptionButton from "@/components/PayPalSubscriptionButton";
 import { levelBandLabel } from "@/lib/progression";
 
 
@@ -114,9 +113,6 @@ function scrollToId(id: string) {
 
 export default function Home() {
   const raf = useRef<number | null>(null);
-  const [planModal, setPlanModal] = useState<null | { plan: string; price: string }>(null);
-  const [checkoutBusy, setCheckoutBusy] = useState<null | string>(null);
-  const [planError, setPlanError] = useState<string>("");
 
   const [leaderboard, setLeaderboard] = useState<Array<{ id: string; displayName: string; xp: number; level: number; rank: string }> | null>(null);
   const [leaderboardMetric, setLeaderboardMetric] = useState<"top" | "boss" | "domain">("top");
@@ -253,7 +249,7 @@ export default function Home() {
         <nav className="navLinks landingNavLinks">
           <a href="#how" onClick={(e) => (e.preventDefault(), scrollToId("how"))}>How it works</a>
           <a href="#features" onClick={(e) => (e.preventDefault(), scrollToId("features"))}>Features</a>
-          <a href="#pricing" onClick={(e) => (e.preventDefault(), scrollToId("pricing"))}>Pricing</a>
+          <a href="#access" onClick={(e) => (e.preventDefault(), scrollToId("access"))}>Free access</a>
           <a href="#about" onClick={(e) => (e.preventDefault(), scrollToId("about"))}>About Us</a>
           <a href="/rewards">Rewards</a>
           <a href="/leaderboard">Leaderboard</a>
@@ -265,54 +261,6 @@ export default function Home() {
         </div>
         </div>
       </header>
-
-      {planModal && (
-        <div className="luModalOverlay" onClick={() => setPlanModal(null)}>
-          <div className="luModal" role="dialog" aria-modal="true" aria-label="Pricing details" onClick={(e) => e.stopPropagation()}>
-            <div className="luModalHeader" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
-              <div>
-                <b style={{ fontSize: 18 }}>{planModal.plan} — {planModal.price}</b>
-                <div><small className="luHint">PayPal subscriptions are processed securely on the server. Sign in first so your account can be upgraded automatically after approval.</small></div>
-              </div>
-              <button className="secondaryBtn" type="button" onClick={() => setPlanModal(null)}>✕</button>
-            </div>
-
-            <div className="luModalBody">
-              <div className="featureCard" style={{ padding: 12 }}>
-                <b>Checkout options</b>
-                <div className="muted" style={{ marginTop: 6, fontSize: 13 }}>
-                  PayPal recurring subscriptions are processed securely on the server. Sign in first so your account can be upgraded automatically after approval.
-                <div className="card" style={{ marginTop: 12, padding: 12 }}>
-                  <b>Plan perks snapshot</b>
-                  <div style={{ marginTop: 8, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 10 }}>
-                    <div className="featureCard"><small>Free</small><div style={{ fontWeight: 800 }}>Core rewards • 30m cooldown after level 3</div></div>
-                    <div className="featureCard"><small>Pro</small><div style={{ fontWeight: 800 }}>No cooldown • 1.10x XP • advanced analytics</div></div>
-                    <div className="featureCard"><small>Premium</small><div style={{ fontWeight: 800 }}>1.25x XP • premium rewards • elite adaptive depth</div></div>
-                  </div>
-                </div>
-                </div>
-              </div>
-
-              <div style={{ display: "grid", gap: 10, marginTop: 14 }}>
-                <PayPalSubscriptionButton
-                  plan={String(planModal.plan || "").toUpperCase() === "PREMIUM" ? "PREMIUM" : "PRO"}
-                  onSuccess={() => {
-                    setPlanError("");
-                    setPlanModal(null);
-                  }}
-                />
-                <button className="secondaryBtn" type="button" onClick={() => goEnterApp("pricing_modal")}>Continue with free app access</button>
-              </div>
-
-              {planError ? <div className="muted" style={{ color: '#ffb4b4', marginTop: 12 }}>{planError}</div> : null}
-
-              <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 14 }}>
-                <button className="secondaryBtn" type="button" onClick={() => { setPlanError(""); setPlanModal(null); }}>Close</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       <section className="hero">
         <div className="heroBg" />
@@ -339,7 +287,7 @@ export default function Home() {
             </div>
 
             <p className="muted" style={{ marginTop: 12, fontSize: 13 }}>
-              Pro: <b>$8.99/mo</b> • Premium: <b>$14.99/mo</b> • Cancel anytime
+              <b>Free to learn.</b> Optional advanced features use SheeT Points (SP).
             </p>
           </div>
 
@@ -506,58 +454,19 @@ export default function Home() {
           <div className="featureCard" data-reveal data-delay="180"><b>Career outlook</b><p className="muted" style={{ marginTop: 8 }}>See next roles, salary ranges, and recommended certs.</p></div>
           <div className="featureCard" data-reveal data-delay="270"><b>XP + levels</b><p className="muted" style={{ marginTop: 8 }}>Progress you can feel: XP bars, ranks, and badges.</p></div>
           <div className="featureCard" data-reveal data-delay="360"><b>Personalized path</b><p className="muted" style={{ marginTop: 8 }}>Start where you are, and grow within your chosen career.</p></div>
-          <div className="featureCard" data-reveal data-delay="450"><b>Offer PDFs</b><p className="muted" style={{ marginTop: 8 }}>Generate downloadable mock offer letters (Premium).</p></div>
+          <div className="featureCard" data-reveal data-delay="450"><b>Offer PDFs</b><p className="muted" style={{ marginTop: 8 }}>Generate downloadable mock offer letters when available.</p></div>
         </div>
       </section>
 
-      <section id="pricing" className="section" data-reveal data-delay="0">
-        <h2 className="sectionTitle">Pricing</h2>
-        <p className="sectionSub">Start free, upgrade when you’re ready. Cancel anytime.</p>
-
-        <div className="priceGrid">
-          <div className="priceCard" data-reveal data-delay="0">
-            <b>Free</b>
-            <div className="priceTag">$0</div>
-            <div className="muted">For getting started</div>
-            <ul style={{ marginTop: 12 }}>
-              <li>Published career question pools</li>
-              <li>XP tracking</li>
-              <li>Career path preview</li>
-              <li>Limited interview practice</li>
-            </ul>
-            <button className="primary" style={{ width: "100%" }} onClick={() => { trackEnterApp("guest"); window.location.href = "/learn"; }}>Start free</button>
-          </div>
-
-          <div className="priceCard priceCardPro" data-reveal data-delay="120">
-            <b>Pro</b>
-            <div className="priceTag">$8.99<span className="muted" style={{ fontSize: 14 }}>/mo</span></div>
-            <div className="muted">Best value</div>
-            <ul style={{ marginTop: 12 }}>
-              <li>Unlimited daily practice</li>
-              <li>Certification modules (A+, Sec+, AZ-900)</li>
-              <li>Career outlook + salary insights</li>
-              <li>More interview unlocks</li>
-            </ul>
-            <button className="gold" style={{ width: "100%" }} onClick={() => setPlanModal({ plan: "Pro", price: "$8.99/mo" })}>Go Pro</button>
-          </div>
-
-          <div className="priceCard" data-reveal data-delay="240">
-            <b>Premium</b>
-            <div className="priceTag">$14.99<span className="muted" style={{ fontSize: 14 }}>/mo</span></div>
-            <div className="muted">For serious accelerators</div>
-            <ul style={{ marginTop: 12 }}>
-              <li>AI mock tech interview panel (coming)</li>
-              <li>Advanced analytics</li>
-              <li>Mock offer letters + badges</li>
-              <li>Early access features</li>
-            </ul>
-            <button className="primary" style={{ width: "100%" }} onClick={() => setPlanModal({ plan: "Premium", price: "$14.99/mo" })}>Go Premium</button>
-          </div>
+      <section id="access" className="section" data-reveal data-delay="0">
+        <h2 className="sectionTitle">Free to learn. Level up with SP.</h2>
+        <p className="sectionSub">No monthly subscription. Practice at your own pace and use SheeT Points for optional advanced experiences.</p>
+        <div className="grid3">
+          <div className="featureCard"><b>Free practice</b><p>Career training, published certification questions, quick quizzes, study mode and diagnostics.</p></div>
+          <div className="featureCard"><b>Free progression</b><p>XP, career paths, mastery and learning history. No subscription-tier XP cap or practice cooldown.</p></div>
+          <div className="featureCard"><b>Optional SP experiences</b><p>Full timed test unlocks and planned AI interview experiences use the shared SheeT Points wallet when available.</p></div>
         </div>
-
-        <p className="muted" style={{ marginTop: 14, fontSize: 13 }}>
-          PayPal links can be configured now through environment variables, and more payment methods can be added later.
-        </p>
+        <button className="gold" style={{marginTop:16}} onClick={() => goEnterApp("free_access")}>Start learning →</button>
       </section>
 
       {/* Cinematic lower-half background section (premium) */}

@@ -63,12 +63,6 @@ type SweepstakesSummary = { current?: any | null; user?: any | null; campaigns?:
 type Entitlements = { tier: string; sessionCooldownMinutes: number; xpMultiplier: number; lootLuck: number; advancedAnalytics: boolean; interviewSimulationsPerDay: number; adaptiveDepth: string; prioritySupport: boolean; rewardsTrack: string; label: string; upgradeCta: string; perks: string[] };
 
 
-const FREE_SESSION_COOLDOWN_MS = 30 * 60 * 1000;
-
-function getFreeSessionCooldownKey(userId: string | null) {
-  return `lu_free_session_cooldown_v1:${userId || "anon"}`;
-}
-
 function labelPos(p: string){
   if (p === "HELPDESK_SUPPORT") return "Wizard";
   if (p === "DESKTOP_TECHNICIAN") return "Barbarian";
@@ -189,7 +183,6 @@ export default function Dashboard() {
   const [learningProgress, setLearningProgress] = useState<any>(null);
   const [careerMatches, setCareerMatches] = useState<CareerMatchRow[]>([]);
   const [sweepSummary, setSweepSummary] = useState<SweepstakesSummary | null>(null);
-  const [subscriptionTier, setSubscriptionTier] = useState<string>("FREE");
 
   useEffect(() => {
     Promise.all([fetch("/api/career-paths", { cache: "no-store" as any }).then(r=>r.json()),fetch("/api/users/career",{cache:"no-store" as any}).then(r=>r.json())])
@@ -224,8 +217,6 @@ export default function Dashboard() {
     window.location.href = "/position-training";
   }
   const [entitlements, setEntitlements] = useState<Entitlements | null>(null);
-  const [freeStartCooldownUntil, setFreeStartCooldownUntil] = useState<number>(0);
-  const [cooldownNow, setCooldownNow] = useState<number>(Date.now());
   const [dailyStreak, setDailyStreak] = useState<DailyStreakSnapshot>({ streakDays: 1, lastActiveDate: null, tomorrowBonusTokens: 5, momentumLabel: "Fresh start" });
   const [stage9Status, setStage9Status] = useState<Stage9Status | null>(null);
   const [claimingDaily, setClaimingDaily] = useState(false);
@@ -287,18 +278,6 @@ const [stage12Message, setStage12Message] = useState<string | null>(null);
   // Show progress within the CURRENT level.
   const xpIntoLevel = xpIntoCurrentLevel(xp);
   const levelMax = xpNeededForCurrentLevel(localLevel || levelFromXp(xp));
-  const normalizedTier = String(subscriptionTier || "FREE").toUpperCase();
-  const tierLabel = normalizedTier === "PREMIUM" ? "Premium" : normalizedTier === "PRO" ? "Pro" : "Free";
-  const tierBadgeStyle = normalizedTier === "PREMIUM"
-    ? { color: "#eef3ff", background: "linear-gradient(135deg, rgba(230,236,244,0.26), rgba(130,140,156,0.24))", border: "1px solid rgba(220,228,236,0.55)", boxShadow: "0 0 12px rgba(220,228,236,0.18)" }
-    : normalizedTier === "PRO"
-      ? { color: "#9ad2ff", background: "linear-gradient(135deg, rgba(58,124,255,0.24), rgba(18,64,160,0.18))", border: "1px solid rgba(96,166,255,0.45)", boxShadow: "0 0 12px rgba(74,126,255,0.18)" }
-      : { color: "#ffca7a", background: "linear-gradient(135deg, rgba(255,156,48,0.20), rgba(156,86,18,0.16))", border: "1px solid rgba(255,176,88,0.38)", boxShadow: "0 0 10px rgba(255,153,0,0.12)" };
-  const isFreeTier = String(subscriptionTier || "FREE").toUpperCase() === "FREE";
-  const hasFreeStartCooldown = isFreeTier && (localLevel || 1) >= 3 && freeStartCooldownUntil > cooldownNow;
-  const freeStartCooldownRemainingMs = Math.max(0, freeStartCooldownUntil - cooldownNow);
-  const freeStartCooldownLabel = `${Math.floor(freeStartCooldownRemainingMs / 60000)}m ${Math.floor((freeStartCooldownRemainingMs % 60000) / 1000)}s`;
-
   function setLaunchGate(target: "position-training" | "cert-mcq" | "test-now") {
     try {
       localStorage.setItem(
@@ -306,12 +285,6 @@ const [stage12Message, setStage12Message] = useState<string | null>(null);
         JSON.stringify({ target, exp: Date.now() + 2 * 60 * 1000 })
       );
     } catch {}
-  }
-  function armFreeSessionCooldown() {
-    if (!isFreeTier || (localLevel || 1) < 3) return;
-    const until = Date.now() + FREE_SESSION_COOLDOWN_MS;
-    setFreeStartCooldownUntil(until);
-    try { localStorage.setItem(getFreeSessionCooldownKey(userId), String(until)); } catch {}
   }
 
 
@@ -330,23 +303,13 @@ useEffect(() => {
 
 
   function startLeveledMode(mode: "position" | "cert" | "test") {
-    if (hasFreeStartCooldown) return;
     setShowLaunchModal(false);
     if (mode === "position") setPositionTrainingOpen(true);
     if (mode === "cert") setCertPracticeOpen(true);
     if (mode === "test") setTestNowOpen(true);
-    armFreeSessionCooldown();
   }
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(getFreeSessionCooldownKey(userId));
-      const until = Number(raw || 0);
-      setFreeStartCooldownUntil(Number.isFinite(until) ? until : 0);
-    } catch {
-      setFreeStartCooldownUntil(0);
-    }
-  }, [userId]);
+
 
 
 
@@ -390,11 +353,7 @@ useEffect(() => {
     }
   }
 
-  useEffect(() => {
-    if (!hasFreeStartCooldown) return;
-    const t = window.setInterval(() => setCooldownNow(Date.now()), 1000);
-    return () => window.clearInterval(t);
-  }, [hasFreeStartCooldown]);
+
 
   async function refresh(activeUserId: string) {
     setLoading(true);
@@ -426,7 +385,6 @@ useEffect(() => {
       if (!res.ok) throw new Error(data?.error ?? data?.detail ?? text ?? "Failed");
       setNotes(data.notifications ?? []);
       setUser(data.user ?? null);
-      setSubscriptionTier(String(data.subscriptionTier ?? data.user?.subscriptionTier ?? "FREE").toUpperCase());
       setEntitlements((data.entitlements as any) ?? null);
       setLocalXp(Number(data.xp ?? data.user?.xp ?? 0) || 0);
       setLocalLevel(levelFromXp(Number(data.xp ?? data.user?.xp ?? 0) || 0));
@@ -687,12 +645,7 @@ async function analyzeResumeStage12() {
     return [...local, ...server].slice(0, 8);
   }, [activity, notes]);
 
-  const nextPlanLabel = normalizedTier === "FREE" ? "Pro" : normalizedTier === "PRO" ? "Premium" : null;
-  const usernameToneStyle = normalizedTier === "PREMIUM"
-    ? { color: "#eef3ff", textShadow: "0 0 14px rgba(220,228,236,0.22)" }
-    : normalizedTier === "PRO"
-      ? { color: "#9ad2ff", textShadow: "0 0 12px rgba(74,126,255,0.24)" }
-      : { color: "#ffca7a", textShadow: "0 0 10px rgba(255,153,0,0.18)" };
+  const usernameToneStyle = { color: "#ffca7a", textShadow: "0 0 10px rgba(255,153,0,0.18)" };
   const compactInventory = (stage9Status?.inventory || []).filter((row) => Number(row.quantity || 0) > 0).slice(0, 6);
   const activeSweepCampaigns = (sweepSummary?.campaigns || []).filter((c: any) => c?.status === "ACTIVE" && c?.isLive !== false && (!c?.endsAt || new Date(c.endsAt).getTime() > Date.now()));
 
@@ -842,12 +795,7 @@ async function analyzeResumeStage12() {
             </div>
 
             <div className="luModalBody">
-              {hasFreeStartCooldown && (
-                <div className="card" style={{ marginBottom: 12, padding: 12, borderColor: "rgba(255,210,120,0.28)", background: "rgba(255,184,77,0.08)" }}>
-                  <b style={{ display: "block", marginBottom: 4 }}>Free tier cooldown active</b>
-                  <small>You can start another session in {freeStartCooldownLabel}. Upgrade to Pro to remove cooldowns.</small>
-                </div>
-              )}
+              
               <div className="luGrid3">
                 <button
                   className="luRoleCard gdModalChoice gdModalChoiceOrange"
@@ -1124,10 +1072,10 @@ async function analyzeResumeStage12() {
             </button>
           ) : null}
 
-          <button className="dashboardAssetButton dashboardAssetButtonBlue dashboardToggleAction dashboardStartNowButton" style={{ width: "100%", marginTop: 8, opacity: hasFreeStartCooldown ? 0.7 : 1 }} onClick={() => !hasFreeStartCooldown && setShowLaunchModal(true)} disabled={hasFreeStartCooldown} title={hasFreeStartCooldown ? `Free tier cooldown: ${freeStartCooldownLabel}` : undefined}>
+          <button className="dashboardAssetButton dashboardAssetButtonBlue dashboardToggleAction dashboardStartNowButton" style={{ width: "100%", marginTop: 8 }} onClick={() => setShowLaunchModal(true)}>
             <img className="dashboardToggleState dashboardToggleOnState" src="/ui/grimdark/toggle-on.webp?v=20260927-layerfix" alt="" aria-hidden="true" />
             <img className="dashboardToggleState dashboardToggleOffState" src="/ui/grimdark/toggle-off.png?v=20260927-layerfix" alt="" aria-hidden="true" />
-            <span className="dashboardButtonAssetLabel">{hasFreeStartCooldown ? `Start Now! (${freeStartCooldownLabel})` : "Start Now!"}</span></button>
+            <span className="dashboardButtonAssetLabel">Start Now!</span></button>
 
           <div className="dashboardBattleShortcuts" style={{ marginTop: 10, display: "grid", gap: 10 }}>
             {hrBattleUnlocked ? (
@@ -1144,8 +1092,7 @@ async function analyzeResumeStage12() {
               <button className="dashboardAssetButton dashboardAssetButtonBlue" style={{ width: "100%" }} type="button" onClick={() => setMockInterviewOpen(true)}>
                 <span className="dashboardButtonAssetLabel">Start Tech Interview →</span></button>
             ) : null}
-            {hasFreeStartCooldown && <small style={{ display: "block", marginTop: 0, color: "#f5d37b" }}>Free users can start another session in {freeStartCooldownLabel}.</small>}
-          </div>
+                      </div>
 
           <div className="dashboardPvpShortcut" style={{ marginTop: 10 }}>
             <button className="secondaryBtn gdActionBlue dashboardPvpBlue" style={{ width: "100%" }} type="button" onClick={() => (window.location.href = "/pvp")}>
@@ -1208,8 +1155,8 @@ async function analyzeResumeStage12() {
             ) : hrBattleUnlocked && !hrPassed ? (
               <button className="dashboardNextButton dashboardAssetButton dashboardAssetButtonOrange dashboardNextAssetButton" type="button" onClick={() => window.location.assign("/interview/hr")}><img className="dashboardButtonAssetImage" src="/ui/grimdark/button-orange.png?v=20260927-next-hr" alt="" aria-hidden="true" /><span className="dashboardButtonAssetLabel">Start HR Battle →</span></button>
             ) : (
-              <button className="gold dashboardNextButton gdActionOrange" type="button" onClick={() => !hasFreeStartCooldown && setShowLaunchModal(true)} disabled={hasFreeStartCooldown}>
-                {hasFreeStartCooldown ? `Available in ${freeStartCooldownLabel}` : "Continue training →"}
+              <button className="gold dashboardNextButton gdActionOrange" type="button" onClick={() => setShowLaunchModal(true)}>
+                Continue training →
               </button>
             )}
           </div>
@@ -1220,7 +1167,7 @@ async function analyzeResumeStage12() {
                 <span className="progressionEyebrow">YOUR PROGRESSION</span>
                 <div className="progressionLevel">{levelTitleFromLevel(localLevel)} <b>Level {localLevel}</b></div>
               </div>
-              <small className="progressionTier" style={{ ...(tierBadgeStyle as any) }}>{tierLabel}</small>
+              <small className="progressionTier">Free access</small>
             </div>
             <div className="progressionXpRow">
               <b>{xpIntoLevel} / {levelMax} XP</b>

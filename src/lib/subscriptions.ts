@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import { xpRequiredToReachLevel } from '@/lib/progression';
 
 export type SubscriptionTier = 'FREE' | 'PRO' | 'PREMIUM';
 
@@ -158,9 +157,6 @@ export function downgradeSubscriptionByEmail(email: string, status: Subscription
 }
 
 export function xpCapForTier(tier: SubscriptionTier) {
-  if (tier === 'FREE') {
-    return xpRequiredToReachLevel(4) - 1;
-  }
   return Number.MAX_SAFE_INTEGER;
 }
 

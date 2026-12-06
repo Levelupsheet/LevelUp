@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { getSessionUser } from '@/lib/auth/session';
 import { isAdminEmail } from '@/lib/adminAuth';
 import { prisma } from '@/lib/prisma';
+import { fullTestPoints } from '@/lib/sharedPoints';
 export async function practiceOwner(create = false) {
   const jar = await cookies();
   let token = jar.get('levelup_practice_owner')?.value || '';
@@ -21,7 +22,8 @@ export async function hasPracticeAccess(bankKey: string) {
   if (user && isAdminEmail(user.email)) return true;
   const owner = await practiceOwner();
   if (!owner.ownerHash && !owner.userId) return false;
-  return !!await prisma.practicePurchase.findFirst({where:{bankKey,status:'PAID',...purchaseOwnerFilter(owner)}});
+  if(await prisma.practicePurchase.findFirst({where:{bankKey,status:'PAID',...purchaseOwnerFilter(owner)}}))return true;
+  return user ? (await fullTestPoints(bankKey)).unlocked : false;
 }
 export function verifiedPracticeCapture(order: any, purchase: {orderId:string|null;id:string;amountCents:number;currency:string}) {
   const unit=order?.purchase_units?.[0], captures=unit?.payments?.captures;

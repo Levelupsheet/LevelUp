@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveContentPools } from '@/lib/activePools';
 import { prisma } from '@/lib/prisma';
-import { practicePrice } from '@/lib/practiceFlow';
+import { fullTestPoints } from '@/lib/sharedPoints';
 import { practiceOwner, purchaseOwnerFilter, hasPracticeAccess, verifiedPracticeCapture } from '@/lib/practiceAccess';
 import { getPayPalAccessToken, paypalBaseUrl, appBaseUrl } from '@/lib/paypal';
 export const dynamic = 'force-dynamic';
@@ -10,8 +10,8 @@ export async function GET(req: Request) {
     const bankKey=new URL(req.url).searchParams.get('bankKey') || '';
     const bank=(await getActiveContentPools()).find(b=>b.key===bankKey && ['TRAINING','CERTIFICATIONS','TEST_NOW'].includes(b.lane));
     if (!bank) return NextResponse.json({error:'Published bank not found'},{status:404});
-    const amountCents=practicePrice(process.env.FULL_TEST_PRICE_USD);
-    return NextResponse.json({unlocked:await hasPracticeAccess(bankKey),amountCents,currency:'USD',checkoutEnabled:!!amountCents && !!process.env.PAYPAL_CLIENT_SECRET && !!(process.env.PAYPAL_CLIENT_ID || process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID)});
+    const points=await fullTestPoints(bankKey);
+    return NextResponse.json({...points,unlocked:await hasPracticeAccess(bankKey),checkoutEnabled:points.enabled});
   } catch { return NextResponse.json({error:'Could not check full-test access'},{status:500}); }
 }
 export async function POST(req: Request): Promise<Response> {
@@ -48,20 +48,16 @@ export async function POST(req: Request): Promise<Response> {
       return NextResponse.json({unlocked:true,bankKey:purchase.bankKey});
       },{timeout:30000});
     }
-    if (body.action!=='create') return NextResponse.json({error:'Invalid checkout action'},{status:400});
+    if(body.action==='create')return NextResponse.json({error:'Cash checkout is retired. Use SheeT Points instead.'},{status:410});
+    if(body.action!=='unlock-sp')return NextResponse.json({error:'Invalid checkout action'},{status:400});
+    if(!origin)return NextResponse.json({error:'Same-origin request required'},{status:403});
     const bank=(await getActiveContentPools()).find(b=>b.key===body.bankKey && ['TRAINING','CERTIFICATIONS','TEST_NOW'].includes(b.lane));
-    if (!bank) return NextResponse.json({error:'Published bank not found'},{status:404});
-    if (await hasPracticeAccess(bank.key)) return NextResponse.json({unlocked:true});
-    const amountCents=practicePrice(process.env.FULL_TEST_PRICE_USD);
-    if (!amountCents) return NextResponse.json({error:'Full-test checkout is not configured yet. Free practice is available.'},{status:503});
-    const token=await getPayPalAccessToken();
-    const purchase=await prisma.practicePurchase.create({data:{bankKey:bank.key,...owner,amountCents}});
-    const base=appBaseUrl(req);
-    const response=await fetch(`${paypalBaseUrl()}/v2/checkout/orders`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json',Prefer:'return=representation','PayPal-Request-Id':`practice-order-${purchase.id}`},body:JSON.stringify({intent:'CAPTURE',purchase_units:[{reference_id:purchase.id,description:`LevelUp full tests: ${bank.label}`,amount:{currency_code:'USD',value:(amountCents/100).toFixed(2)}}],application_context:{return_url:`${base}/learn?bank=${encodeURIComponent(bank.key)}&practiceCheckout=1`,cancel_url:`${base}/learn?bank=${encodeURIComponent(bank.key)}`,user_action:'PAY_NOW'}})});
-    const order=await response.json();
-    const approveUrl=order.links?.find((link:any)=>link.rel==='approve')?.href;
-    if (!response.ok || !order.id || !approveUrl) throw Error('Could not create checkout');
-    await prisma.practicePurchase.update({where:{id:purchase.id},data:{orderId:order.id}});
-    return NextResponse.json({approveUrl});
+    if(!bank)return NextResponse.json({error:'Published bank not found'},{status:404});
+    if(await hasPracticeAccess(bank.key))return NextResponse.json({unlocked:true});
+    const points=await fullTestPoints(bank.key,true);
+    if(!points.signedIn)return NextResponse.json({error:'Sign in to use SheeT Points'},{status:401});
+    if(!points.enabled)return NextResponse.json({error:'Shared SP wallet is not available yet'},{status:503});
+    if(!points.unlocked)return NextResponse.json({error:'Not enough SP',...points},{status:402});
+    return NextResponse.json(points);
   } catch (error) { console.error('Practice checkout failed',error); return NextResponse.json({error:'Could not complete checkout. Please retry; access is granted only after confirmed payment.'},{status:500}); }
 }

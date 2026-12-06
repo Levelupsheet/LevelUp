@@ -29,7 +29,7 @@ export function getTierEntitlements(tier?: string | null): Entitlements {
       prioritySupport: true,
       rewardsTrack: "premium",
       label: "Premium",
-      upgradeCta: "You have the full Premium path unlocked.",
+      upgradeCta: "Core learning is free; existing account benefits are retained.",
       perks: [
         "No session cooldowns",
         "+25% XP acceleration on eligible practice rewards",
@@ -52,7 +52,7 @@ export function getTierEntitlements(tier?: string | null): Entitlements {
       prioritySupport: false,
       rewardsTrack: "pro",
       label: "Pro",
-      upgradeCta: "Upgrade to Premium for elite analytics, more simulations, and higher reward luck.",
+      upgradeCta: "Core learning is free; existing account benefits are retained.",
       perks: [
         "No session cooldowns",
         "+10% XP acceleration on eligible practice rewards",
@@ -64,18 +64,18 @@ export function getTierEntitlements(tier?: string | null): Entitlements {
   }
   return {
     tier: "FREE",
-    sessionCooldownMinutes: 30,
+    sessionCooldownMinutes: 0,
     xpMultiplier: 1,
     lootLuck: 1,
-    advancedAnalytics: false,
+    advancedAnalytics: true,
     interviewSimulationsPerDay: 2,
     adaptiveDepth: "standard",
     prioritySupport: false,
     rewardsTrack: "core",
     label: "Free",
-    upgradeCta: "Upgrade to Pro to remove cooldowns, unlock analytics, and improve reward odds.",
+    upgradeCta: "Core learning is free. Optional features use SheeT Points.",
     perks: [
-      "30-minute cooldown after level 3 sessions",
+      "Unlimited core practice",
       "Core reward track",
       "Standard adaptive learning",
       "2 interview simulations per day",
@@ -85,7 +85,5 @@ export function getTierEntitlements(tier?: string | null): Entitlements {
 
 export function nextTier(tier?: string | null): SubscriptionTier | null {
   const normalized = String(tier || "FREE").toUpperCase();
-  if (normalized === "FREE") return "PRO";
-  if (normalized === "PRO") return "PREMIUM";
   return null;
 }
