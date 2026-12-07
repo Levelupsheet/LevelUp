@@ -15,10 +15,10 @@ type Entitlements = {
 
 const TIERS = [
   { name: "Bronze", desc: "Level-up crate. Mostly tokens + XP.", items: ["🪙 Tokens (common)", "⚡ XP reward (uncommon)", "🏅 Badge / cosmetic (rare, later)"] },
-  { name: "Silver", desc: "Better odds + larger payouts.", items: ["🪙 More tokens", "⚡ Larger XP rewards", "🎟️ Raffle entry (rare)"] },
-  { name: "Gold", desc: "Rare drops are more likely.", items: ["⚡ Big XP", "🎟️ Raffle entry", "🏷️ Coupon / merch credit"] },
-  { name: "Platinum", desc: "High-value crate.", items: ["🎟️ Guaranteed premium slot (later)", "🏷️ Bigger coupons", "💎 Prize eligibility (rare)"] },
-  { name: "Diamond", desc: "Leaderboard + paid prizes (real world).", items: ["💎 Real-world prizes", "🏷️ Premium rewards", "🎟️ High-value entries"] },
+  { name: "Silver", desc: "Better odds + larger payouts.", items: ["🪙 More tokens", "⚡ Larger XP rewards", "Cosmetic rewards"] },
+  { name: "Gold", desc: "Rare drops are more likely.", items: ["⚡ Big XP", "Cosmetic rewards", "🏷️ Coupon / merch credit"] },
+  { name: "Platinum", desc: "High-value crate.", items: ["Cosmetic rewards", "🏷️ Bigger coupons", "Cosmetic rewards"] },
+  { name: "Diamond", desc: "Leaderboard and in-game rewards.", items: ["In-game rewards", "🏷️ Premium rewards", "Cosmetic rewards"] },
 ];
 
 export default function RewardsPage() {
@@ -49,11 +49,11 @@ export default function RewardsPage() {
         <div><small>WALLET</small><strong>{economy ? economy.walletTokens : "—"}</strong><span>tokens available</span></div>
         <div><small>STREAK</small><strong>{economy ? `${economy.streakDays}d` : "—"}</strong><span>{economy?.claimableToday ? `+${economy.dailyBonusTokens} ready today` : "daily bonus claimed"}</span></div>
         <div><small>INVENTORY</small><strong>{economy ? inventoryCount : "—"}</strong><span>banked items</span></div>
-        <div><small>SWEEPSTAKES</small><strong>Live</strong><span><Link href="/sweepstakes">View drawings →</Link></span></div>
+        <div><small>SWEEPSTAKES</small><strong>Free</strong><span><Link href="/sweepstakes">Community giveaway →</Link></span></div>
       </div>
 
       <div className="rewardEconomyFlow" aria-label="Reward economy flow">
-        <span><b>1</b> Learn & compete</span><i>→</i><span><b>2</b> Earn XP + tokens</span><i>→</i><span><b>3</b> Open loot</span><i>→</i><span><b>4</b> Spend or enter</span>
+        <span><b>1</b> Learn & compete</span><i>→</i><span><b>2</b> Earn XP + tokens</span><i>→</i><span><b>3</b> Open loot</span><i>→</i><span><b>4</b> Spend on in-game rewards</span>
       </div>
 
       {ent ? (

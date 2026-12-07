@@ -4,6 +4,8 @@ import { ensureSweepstakesCoreTables, findActiveSweepstakesCampaign, findSweepst
 import { getSweepstakesCampaignMetaMap, upsertSweepstakesCampaignMeta } from "@/lib/sweepstakesCampaignMeta";
 
 export const RAFFLE_WEEKLY_ENTRY_LIMIT = 5;
+// Historical engine is read-only pending remediation; no new awards from gameplay or purchases.
+const legacyAwardsEnabled=()=>false;
 
 export type AwardableRaffleSource = "GOLDEN_QUESTION" | "GOLDEN_BOSS" | "BOSS_BATTLE" | "CHEST_REWARD" | "FREE_ENTRY";
 export type RaffleSourceRefType = "QUESTION" | "SESSION" | "BOSS_ENCOUNTER" | "LOOT_BOX" | "FREE_ENTRY_SUBMISSION" | "MANUAL_ADJUSTMENT";
@@ -152,6 +154,7 @@ export async function awardRaffleEntries(
     auditKey?: string | null;
   },
 ) {
+  if(!legacyAwardsEnabled())return {awarded:0,capped:true,remaining:0,duplicate:false,campaignId:null};
   await ensureSweepstakesCoreTables(tx as any);
   const quantityRequested = Math.max(0, Math.floor(Number(input.quantity || 0)));
   if (!input.userId || quantityRequested <= 0) {
@@ -245,6 +248,7 @@ export async function drawSweepstakesWinner(tx: typeof prisma, campaignId: strin
     return Array.isArray(existingWinner) ? existingWinner[0] || null : null;
   }
 
+  if(!legacyAwardsEnabled())throw new Error('Legacy drawing requires historical review');
   const entries = await listRaffleEntriesForCampaignWindow(campaignId, campaign.startsAt, campaign.endsAt, tx as any);
   const weighted: typeof entries = [];
   for (const entry of entries) {
