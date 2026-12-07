@@ -30,7 +30,7 @@ function randInt(min: number, max: number) {
 }
 
 async function generateBronzeDrops(): Promise<DropSpec[]> {
-  const rows = (await readLootVaultRows().catch(() => [])).filter((row) => row.isActive !== false && Number(row.dropWeight ?? 0) > 0);
+  const rows = (await readLootVaultRows().catch(() => [])).filter((row) => row.isActive !== false && !["RAFFLE_ENTRY","SWEEPSTAKES_ENTRY"].includes(String(row.type).toUpperCase()) && Number(row.dropWeight ?? 0) > 0);
   const customPool = rows.map((row: any) => {
     const rawType = String(row.type || "PRIZE").toUpperCase();
     let rewardType: DropSpec["rewardType"] = "PRIZE";
@@ -74,13 +74,13 @@ async function generateDropsForType(type: LootBoxType): Promise<DropSpec[]> {
   if (type === "GOLD") {
     return [
       { rewardType: "TOKENS", quantity: randInt(40, 90), rarity: "rare", visualIcon: "🪙" },
-      { rewardType: "RAFFLE_ENTRY", quantity: 1, rarity: "rare", visualIcon: "🎟️" },
+      { rewardType: "XP_BOOST", rewardRef: "community_xp", quantity: 100, rarity: "rare", visualIcon: "⚡" },
     ];
   }
   if (type === "PLATINUM") {
     return [
       { rewardType: "TOKENS", quantity: randInt(90, 180), rarity: "epic", visualIcon: "🪙" },
-      { rewardType: "RAFFLE_ENTRY", quantity: 2, rarity: "epic", visualIcon: "🎟️" },
+      { rewardType: "XP_BOOST", rewardRef: "community_xp", quantity: 200, rarity: "epic", visualIcon: "⚡" },
     ];
   }
   return [

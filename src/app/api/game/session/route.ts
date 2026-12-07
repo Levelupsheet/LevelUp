@@ -6,10 +6,7 @@ import { applyUserXpIncrement } from "@/lib/xpCaps";
 import { reconcileLevelLoot } from "@/lib/levelLoot";
 import { levelFromXp } from "@/lib/progression";
 import { settleCombat } from "@/lib/combatSettlement";
-import { awardRaffleEntries, getOrCreateActiveGoldenSweepstakes } from "@/lib/raffle";
-import { awardGoldenQuestion } from "@/lib/goldenRewards";
-import { getSweepstakesCampaignMetaMap } from "@/lib/sweepstakesCampaignMeta";
-import { BOSS_BONUS_XP, GOLDEN_BOSS_RAFFLE_REWARD } from "@/lib/bossBattle";
+import { BOSS_BONUS_XP } from "@/lib/bossBattle";
 
 function asNum(v: unknown, fallback = 0) {
   const n = Number(v);
@@ -62,20 +59,9 @@ export async function POST(req: Request) {
       const questionDomains = saved.questions.filter((q: any) => q.answered).map((q: any) => ({ domainId: q.payloadJson?.domainId, level: q.payloadJson?.level }));
       await tx.rewardClaim.create({ data: { userId, claimKey, kind: "GAME_SESSION", meta: { xpEarned, correctCount, totalQuestions, outcome, encounterType, bestStreak } } });
       if (facts.boss && outcome === "victory") {
-        await awardRaffleEntries(tx as any, { userId, source: facts.boss.isGolden ? "GOLDEN_BOSS" : "BOSS_BATTLE", quantity: facts.boss.isGolden ? GOLDEN_BOSS_RAFFLE_REWARD : 1, sourceRefType: "SESSION", sourceRefId: saved.id, auditKey: `boss:${saved.id}` });
         await tx.lootBox.create({ data: { userId, type: facts.boss.isGolden ? "GOLD" : "SILVER", status: "PENDING", source: `BOSS_VICTORY:${saved.id}` } });
         for (const itemRef of facts.boss.isGolden ? ["shield_charge","health_restore","fury_charge"] : ["shield_charge","health_restore"]) {
           await tx.inventoryItem.create({ data: { userId, itemType: "POWERUP", itemRef, quantity: 1 } });
-        }
-      }
-      if (!facts.boss && outcome === "complete" && facts.playerHP > 0 && saved.lane === "TEST_NOW") {
-        const candidates = saved.questions.filter((q: any) => q.isGolden && q.answered && q.isCorrect);
-        if (candidates.length) {
-          const campaign = await getOrCreateActiveGoldenSweepstakes(tx as any);
-          const campaignMeta = await getSweepstakesCampaignMetaMap(tx as any);
-          if (campaignMeta.get(String(campaign.id))?.allowGoldenQuestion !== false) {
-            for (const q of candidates) await awardGoldenQuestion(tx, { userId, sessionId: saved.id, questionId: String(q.questionId || q.id), campaignId: campaign.id });
-          }
         }
       }
       const beforeXpUser = await tx.user.findUnique({ where: { id: userId }, select: { xp: true } });

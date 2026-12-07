@@ -28,7 +28,7 @@ test('public free-entry creation and redemption stop before persistence', async 
   const mock = {'@/lib/adminAuth':{requireAdminSession:async()=>null}, '@/lib/auth/session':{}, '@/lib/prisma':{}, '@/lib/raffle':{}};
   for(const [file,method] of [['route.ts','POST'],['verify/route.ts','GET']]){
     const handler=load('../src/app/api/sweepstakes/free-entry/'+file,mock);
-    assert.equal((await handler[method](new Request('https://fixture.invalid'))).status,403);
+    assert.equal((await handler[method](new Request('https://fixture.invalid'))).status,410);
   }
 });
 

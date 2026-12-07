@@ -29,7 +29,7 @@ const REWARD_VISUALS: { key: string; label: string; icon: string }[] = [
   { key: "TOKENS", label: "Tokens", icon: "🪙" },
   { key: "XP_BOOST", label: "XP Boost", icon: "⚡" },
   { key: "BADGE", label: "Badge", icon: "🏅" },
-  { key: "RAFFLE_ENTRY", label: "Raffle Entry", icon: "🎟️" },
+  { key: "RAFFLE_ENTRY", label: "Historical raffle credit", icon: "🎟️" },
   { key: "COUPON", label: "Coupon", icon: "🏷️" },
   { key: "PRIZE", label: "Prize", icon: "💎" },
 ];
@@ -47,7 +47,7 @@ function dropTitle(d: Drop) {
   if (d.rewardType === "TOKENS") return `${d.quantity} Tokens`;
   if (d.rewardType === "XP_BOOST") return `${d.quantity} XP Boost`;
   if (d.rewardType === "BADGE") return d.rewardRef ? `Badge: ${d.rewardRef}` : "Badge";
-  if (d.rewardType === "RAFFLE_ENTRY") return `${d.quantity} Raffle Entry`;
+  if (d.rewardType === "RAFFLE_ENTRY") return `${d.quantity} historical raffle credit (review pending)`;
   if (d.rewardType === "COUPON") return d.rewardRef ? `Coupon: ${d.rewardRef}` : "Coupon";
   if (d.rewardType === "PRIZE") return d.rewardRef ? `Prize: ${d.rewardRef}` : "Prize";
   return `${d.rewardType} x${d.quantity}`;
@@ -263,15 +263,7 @@ export default function LootVaultModal(props: {
             <button className="gold" type="button" disabled={!canClaim} onClick={claimAll}>
               Claim
             </button>
-            <button className="secondaryBtn" type="button" disabled={spinning} onClick={async () => {
-              try {
-                const response = await fetch("/api/loot/redeem-entries",{method:"POST"});
-                const result = await response.json();
-                if (!response.ok) throw new Error(result.error || "Entry redemption failed");
-                setErrorMsg(result.awarded ? `Redeemed ${result.awarded} sweepstakes entries.` : "No entries redeemable now. Capped credits remain saved for later.");
-                onClaimed?.();
-              } catch (error: any) {setErrorMsg(error.message);}
-            }}>Redeem entry credits</button>
+            <a className="secondaryBtn" href="https://www.sheethole.net/sweepstakes.html">Free community giveaway</a>
             <span style={{ marginLeft: "auto", opacity: 0.75, fontSize: 13 }}>{loading ? "Loading…" : ""}</span>
           </div>
 
