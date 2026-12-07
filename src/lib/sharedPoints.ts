@@ -13,12 +13,13 @@ async function identity() {
 }
 export async function fullTestPoints(bankKey:string, unlock=false):Promise<Access> {
   const subject=await identity(), db=client();
-  if(!subject||!db)return {enabled:false,unlocked:false,cost:20,balance:null,signedIn:!!subject};
+  if(!subject||!db)return {enabled:false,unlocked:false,cost:3000,balance:null,signedIn:!!subject};
   try {
     const [result]=await db.$queryRaw<Array<{data:Access}>>`SELECT universe.cheat_full_test_access(${subject},${bankKey},${unlock}) AS data`;
     return {...result.data,signedIn:true};
   } catch (error) {
     if(unlock)throw new Error('SP wallet is temporarily unavailable; no new unlock is confirmed.');
-    return {enabled:false,unlocked:false,cost:20,balance:null,signedIn:true};
+    return {enabled:false,unlocked:false,cost:3000,balance:null,signedIn:true};
   }
 }
+
