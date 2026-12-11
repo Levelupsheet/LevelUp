@@ -18,13 +18,13 @@
   },
   "dependencies": {
     "@prisma/client": "^5.20.0",
-    "jspdf": "^4.2.0",
+    "jspdf": "^4.2.1",
     "mammoth": "^1.8.0",
-    "next": "^15.5.12",
+    "next": "^15.5.29",
     "pdf-parse": "^1.1.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",
@@ -35,5 +35,8 @@
     "react-test-renderer": "^18.3.1",
     "ts-node": "^10.9.2",
     "typescript": "^5.5.4"
+  },
+  "overrides": {
+    "postcss": "^8.5.23"
   }
 }
